@@ -7,25 +7,89 @@
 <title>שעון ההלכה</title>
 <!--
   שעון ההלכה — גרסת אתר. מפתח: sgbmzm. כל הזכויות שמורות.
-  האתר מריץ את פני השעון ל־Zepp עצמם (index.js), דרך מתאם לדפדפן (zos_web.js) — כל שינוי במסך של השעון מגיע גם לכאן.
+  המסך הוא פני השעון ל־Zepp עצמם (apps/halacha/watchface/index.js), דרך מתאם לדפדפן (zos_web.js);
+  מה שמסביב למסך (ההסברים) — רק באתר, בקובץ הזה.
+  המקור: מאגר השעון sgbmzm/sgbmzm-zepp-apps, תיקייה web/. באתר (cochavim-uzmanim, halacha-clock-html) זה עותק — לא לערוך שם.
   החישובים: halacha_core.js (המקור ב־cu-core, js_halacha_clock). astronomy-engine 2.1.19 (רישיון MIT, Don Cross).
-  כל הגבהים גאומטריים (מרכז השמש, בלי שבירת אור), כמו ב־Skyfield.
 -->
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{display:flex;align-items:center;justify-content:center;touch-action:manipulation}
-#screen{position:relative;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-variant-numeric:tabular-nums}
-.zw{position:absolute;display:flex;overflow:hidden;line-height:1.15}
-.zw>span{display:block;width:100%;overflow:hidden;direction:rtl}
+html,body{margin:0;background:#000;color:#ddd;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;line-height:1.55}
+main{display:flex;flex-direction:column;align-items:center}
+body.wide main{flex-direction:row;align-items:flex-start;justify-content:center;gap:24px;height:100vh;overflow:hidden}
+.stage{display:flex;align-items:center;justify-content:center;height:100vh;width:100%}
+body.wide .stage{width:auto}
+body:not(.wide) .stage{height:auto;padding:4px 0}
+#screen{position:relative;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-variant-numeric:tabular-nums}
+.zw{position:absolute;display:flex}
+.zw>span{display:block;width:100%;overflow-x:clip;direction:rtl;line-height:1.15}
+aside{box-sizing:border-box;width:100%;max-width:640px;padding:18px 18px 40px;font-size:16px}
+body.wide aside{width:380px;height:100vh;overflow-y:auto;padding-top:24px}
+h1{color:#40E0D0;font-size:24px;margin:0 0 6px}
+h2{color:#00ff00;font-size:18px;margin:22px 0 6px;font-weight:600}
+p,li{margin:4px 0}
+ul{padding-inline-start:20px;margin:4px 0}
+b{color:#fff;font-weight:600}
+.n{color:#aaa;font-size:14px}
+a{color:#40E0D0}
+footer{margin-top:26px;border-top:1px solid #333;padding-top:10px;color:#999;font-size:13px}
 </style>
 <script type="importmap">{"imports": {
   "astronomy-engine": "./astronomy-engine-2.1.19.min.mjs",
+  "watchface/": "./",
   "@zos/ui": "./zos_web.js", "@zos/device": "./zos_web.js", "@zos/storage": "./zos_web.js",
   "@zos/sensor": "./zos_web.js", "@zos/interaction": "./zos_web.js", "@zos/app": "./zos_web.js"
 }}</script>
 </head>
 <body>
-<div id="screen"></div>
+<main>
+<div class="stage"><div id="screen"></div></div>
+<aside>
+  <h1>שעון ההלכה</h1>
+  <p>המסך כאן הוא אותו שעון שקיים כפני שעון לשעוני Amazfit (Zepp OS), אחד לאחד. כל החישובים נעשים בדפדפן שלך.</p>
+
+  <h2>איך משתמשים</h2>
+  <ul>
+    <li><b>לחיצה כפולה</b> על חלק במסך פותחת מסך נוסף (כמו בשעון, כדי שנגיעה אחת לא תפתח תפריט בטעות).</li>
+    <li>כפתורי הזוויות (מתחת לשעות הזמניות) — לחיצה אחת.</li>
+    <li>חזרה למסך הראשי — כפתור "חזרה" (או מקש Esc).</li>
+    <li>ההגדרות (מיקום, זוויות, גוף שמיימי) נשמרות בדפדפן לפעם הבאה.</li>
+  </ul>
+
+  <h2>מה רואים במסך (מלמעלה למטה)</h2>
+  <ul>
+    <li><b>מיקום</b> — שם העיר והקואורדינטות. לחיצה כפולה: בחירת עיר מהרשימה, או מיקום לפי GPS.</li>
+    <li><b>תאריך עברי</b> — מתחלף בשקיעה ("ליל:" מהשקיעה עד חצות); הצבע לפי שבת, חג או תענית.
+      לחיצה כפולה: מידע על השנה העברית, יום הולדת ובר/בת מצווה, וראיית ירח ראשון / אחרון.</li>
+    <li><b>פרשה</b> — פרשת השבוע, חג, תענית או ספירת העומר.</li>
+    <li><b>שעות זמניות</b> — גרא (ימין) ומגא (שמאל): השעה הזמנית עכשיו, ומתחת אורך שעה זמנית אחת בדקות.
+      לחיצה כפולה: הזריחה והשקיעה הקובעות ו־12 השעות.</li>
+    <li><b>ירח או כוכב לכת</b> (שמאל) <b>ושמש</b> (ימין) — גובה מעל האופק ואזימוט (כיוון מהצפון).
+      לחיצה כפולה: נתונים מלאים, ומשם מעבר לגוף הקודם / הבא.</li>
+    <li><b>ארבעה שעונים קטנים</b> — הזמן שעבר מהשקיעה; שעון מקומי ממוצע (לפי קו האורך);
+      שעון מקומי אמיתי (לפי השמש: 12:00 = חצות היום); UTC (גריניץ').</li>
+    <li><b>השעה</b>, התאריך הלועזי וההפרש מ־UTC. לחיצה כפולה על השעה: בחירת תאריך ושעה — "הצג רגע נבחר" מציג את כל השעון לרגע ההוא.</li>
+  </ul>
+
+  <h2>הזוויות</h2>
+  <ul>
+    <li><b>גרא</b> — היום מהזריחה עד השקיעה: <b>0°</b> = מרכז השמש באופק (גאומטרי);
+      <b>-0.833°</b> = הזריחה והשקיעה הנראות במישור (כולל רדיוס השמש ושבירת האור באופק).</li>
+    <li><b>מגא</b> — היום מעלות השחר עד צאת הכוכבים, לפי גובה השמש מתחת לאופק: <b>-16°</b> או <b>-19.75°</b>.</li>
+    <li>בלילה מוצגות השעות הזמניות של הלילה (מהשקיעה עד הזריחה, באותה זווית).</li>
+  </ul>
+  <p class="n">כל הגבהים גאומטריים (מרכז השמש, בלי שבירת אור), חוץ מהזווית -0.833°.
+    לפני 1918 השעה המקומית לפי קו האורך. במקומות צפוניים בקיץ, כשהשמש לא יורדת לזווית שנבחרה — אין שעה זמנית ("--").</p>
+  <p class="n">הנתונים לעיון. לשאלה הלכתית למעשה — יש לפנות לרב.</p>
+
+  <footer>
+    © sgbmzm. כל הזכויות שמורות. ·
+    <a href="../">כוכבים וזמנים — האתר הראשי</a><br>
+    חישובים אסטרונומיים: astronomy-engine (רישיון MIT).
+  </footer>
+</aside>
+</main>
 <noscript>האתר צריך JavaScript.</noscript>
 <script type="module" src="./boot.js"></script>
 </body>

@@ -8,8 +8,10 @@
  *  setProperty עם TEXT / MORE / VISIBLE; getTextLayout; אחסון; סוללה ו־GPS מהדפדפן; מקש Esc = "חזרה".
  *  מסך כבוי (AOD) לא קיים באתר: show_level לא מוגדר, ולכן השעון לא יוצר רכיבי AOD.
  *
- *  גודל המסך: "השעון" מקבל את גודל החלון באותו יחס כמו השעון האמיתי (Bip Max 432×514, או 390×450 עם ?device=390),
+ *  גודל המסך: "השעון" מקבל את המקום הפנוי בדף באותו יחס כמו השעון האמיתי (Bip Max 432×514, או 390×450 עם ?device=390),
  *  והקוד של השעון מגדיל את עצמו (sz). כך המסך גדול בכל מכשיר.
+ *
+ *  המקור של הקובץ: מאגר השעון sgbmzm/sgbmzm-zepp-apps, תיקייה web/. באתר (cochavim-uzmanim) זה עותק — לא לערוך שם.
  * ================================================================================== */
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif';
@@ -17,8 +19,12 @@ const params = new URLSearchParams(location.search);
 const BASE = params.get("device") === "390" ? [390, 450] : [432, 514];
 
 // ---------- @zos/device ----------
-const K = Math.min(innerWidth / BASE[0], innerHeight / BASE[1]);
-export const SCREEN = { width: Math.floor(BASE[0] * K), height: Math.floor(BASE[1] * K), k: K, base: BASE };
+// הגודל נקבע ב־boot.js (layoutScreen) לפי המקום הפנוי בדף — לפני שקוד השעון נטען
+export const SCREEN = { width: BASE[0], height: BASE[1], k: 1, base: BASE };
+export function layoutScreen(availW, availH) {
+  const k = Math.min(availW / BASE[0], availH / BASE[1]);
+  Object.assign(SCREEN, { width: Math.floor(BASE[0] * k), height: Math.floor(BASE[1] * k), k });
+}
 export function getDeviceInfo() { return { width: SCREEN.width, height: SCREEN.height }; }
 
 // ---------- @zos/ui ----------
