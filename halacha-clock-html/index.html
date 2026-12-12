@@ -3,206 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <title>שעון ההלכה</title>
+<!--
+  שעון ההלכה — גרסת אתר. מפתח: sgbmzm. כל הזכויות שמורות.
+  האתר מריץ את פני השעון ל־Zepp עצמם (index.js), דרך מתאם לדפדפן (zos_web.js) — כל שינוי במסך של השעון מגיע גם לכאן.
+  החישובים: halacha_core.js (המקור ב־cu-core, js_halacha_clock). astronomy-engine 2.1.19 (רישיון MIT, Don Cross).
+  כל הגבהים גאומטריים (מרכז השמש, בלי שבירת אור), כמו ב־Skyfield.
+-->
 <style>
-/* VOICE: מכשיר מדידה שקט — כמו פני השעון, רק בדפדפן
-   IDEA: פני השעון של Zepp, אחד לאחד, שנמתחים לרוחב הטלפון
-   PICTURE: השעונים עצמם (גרא/מגא, שמש/ירח, השעה) הם התמונה
-   COLOUR/TYPE: רקע כמעט שחור, כרטיסים #161616, ירוק #00ff00, טורקיז #40E0D0; גופן המערכת, ספרות ברוחב קבוע
-   LAYOUT: עמודה אחת עד 480px; כל המידות ביחידה --u = רוחב המסך / 432 (כמו px() בשעון) */
-:root{color-scheme:dark;--u:calc(min(100vw,480px) / 432);--g:#00ff00;--t:#40E0D0;--gray:#aaa;--card:#161616;--ln:#333}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#0a0a0a;color:#fff}
-html.lock{overflow:hidden}
-body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent;line-height:1.25}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
-button:focus-visible{outline:2px solid var(--t);outline-offset:2px}
-.wrap{max-width:480px;margin:0 auto;padding:max(calc(8*var(--u)),env(safe-area-inset-top)) calc(10*var(--u)) max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:calc(5*var(--u))}
-.brand{align-self:center;background:#0f2e2e;color:var(--t);border-radius:999px;padding:2px calc(18*var(--u));font-size:calc(26*var(--u));margin:0}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:calc(10*var(--u));text-align:center}
-button.card{display:block;width:100%}
-button.card:active{background:#333}
-.loc{padding:calc(5*var(--u)) 6px}
-.loc .n{color:var(--g);font-size:calc(25*var(--u))}
-.loc .c{color:var(--gray);font-size:max(12px,calc(19*var(--u)));margin-top:2px}
-.sep{height:1px;background:#fff;margin:calc(2*var(--u)) calc(6*var(--u))}
-#v_date{font-size:calc(32*var(--u));color:var(--g);padding:calc(3*var(--u)) 6px;transition:background-color .4s,color .4s}
-#v_parsha_events{color:var(--t);font-size:max(13px,calc(19*var(--u)));padding:calc(4*var(--u)) 6px;min-height:calc(28*var(--u))}
-.two{display:grid;grid-template-columns:1.35fr 1fr;gap:calc(6*var(--u))}
-.col{display:flex;flex-direction:column;gap:calc(4*var(--u))}
-.z,.cel{container-type:inline-size;overflow:hidden}
-.z{padding:calc(4*var(--u)) 4px;min-height:calc(74*var(--u));display:flex;flex-direction:column;justify-content:center}
-.ttl{font-size:max(13px,calc(20*var(--u)))}
-.big{color:var(--g);font-size:min(calc(55*var(--u)),23cqi);line-height:1.1;white-space:nowrap}
-.mid{color:var(--g);font-size:min(calc(42*var(--u)),23cqi);line-height:1.25;white-space:nowrap}
-.mins{color:var(--t);font-size:max(12px,calc(18*var(--u)));text-align:center;white-space:nowrap}
-.btns{direction:ltr;display:flex;justify-content:center;gap:calc(10*var(--u))}
-.ab{flex:1;max-width:120px;min-height:34px;border-radius:999px;background:#2a2a2a;color:#9a9a9a;font-size:max(13px,calc(18*var(--u)))}
-.ab.on{background:#a0a0a0;color:#000}
-.ab:active{background:#555}
-.cel{padding:calc(4*var(--u)) 4px;min-height:calc(104*var(--u));display:flex;flex-direction:column;justify-content:center;gap:calc(3*var(--u))}
-.az{color:var(--t);font-size:max(12px,calc(18*var(--u)))}
-.pct{color:#ffaa00;font-size:max(12px,calc(17*var(--u)))}
-.tapnote{color:#666;font-size:11px}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:calc(4*var(--u)) 0}
-.four>div{text-align:center;padding:0 2px}
-.four>div+div{border-left:1px solid var(--gray)}
-.four b{display:block;font-weight:400;color:var(--g);font-size:calc(23*var(--u));white-space:nowrap}
-.four span{display:block;color:var(--gray);font-size:max(11px,calc(13*var(--u)));white-space:nowrap}
-.tb{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:calc(3*var(--u)) 0;min-height:calc(54*var(--u))}
-.tb>div{text-align:center;font-size:calc(24*var(--u));white-space:nowrap;line-height:1.15}
-.tb>div:nth-child(2){border-inline:1px solid var(--gray)}
-#v_time{color:var(--g);font-size:calc(46*var(--u))}
-.foot{text-align:center;color:#555;font-size:12px;margin-top:6px}
-.foot a{color:#777}
-/* מסכים משניים */
-.ov{position:fixed;inset:0;background:#050505;overflow-y:auto;z-index:5}
-.ov[hidden]{display:none}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.btn{min-height:46px;padding:0 18px;border-radius:8px;background:#333;color:#fff;font-size:max(15px,calc(22*var(--u)))}
-.btn:active{background:#555}
-.btn.blue{background:#0d47a1}.btn.blue:active{background:#42a5f5}
-.btn.wide{width:100%;min-height:54px}
-.cur{color:var(--g);text-align:center;font-size:max(15px,calc(24*var(--u)))}
-.cities{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.city{min-height:46px;border-radius:8px;background:#1a1a1a;font-size:max(15px,calc(23*var(--u)))}
-.city.on{background:#004400;color:var(--g)}
-.city:active{background:#333}
-.hr{height:1px;background:#555}
-.hint{color:#90caf9;text-align:center;font-size:14px}
-.gl{text-align:center;font-size:max(15px,calc(22*var(--u)));min-height:1.4em}
-.gl.bigl{font-size:max(17px,calc(26*var(--u)))}
-.dt{text-align:center;font-size:max(16px,calc(24*var(--u)))}
-.tq{color:var(--t);text-align:center;font-size:max(14px,calc(21*var(--u)));margin-top:4px}
-.dv{text-align:center;font-size:max(15px,calc(22*var(--u)))}
-.warn{color:#ffc107;text-align:center;margin-top:12px}
-.mini{height:1px;width:40%;background:#555;margin:8px auto}
-.hours{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;font-size:max(14px,calc(21*var(--u)))}
-.hours div{text-align:center;white-space:nowrap}
-.hours .past{color:var(--gray)}
-.yel{color:#ffc107;text-align:center;margin-top:6px;font-size:max(14px,calc(21*var(--u)))}
-@media (prefers-reduced-motion:reduce){#v_date{transition:none}}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+#screen{position:relative;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-variant-numeric:tabular-nums}
+.zw{position:absolute;display:flex;overflow:hidden;line-height:1.15}
+.zw>span{display:block;width:100%;overflow:hidden;direction:rtl}
 </style>
+<script type="importmap">{"imports": {
+  "astronomy-engine": "./astronomy-engine-2.1.19.min.mjs",
+  "@zos/ui": "./zos_web.js", "@zos/device": "./zos_web.js", "@zos/storage": "./zos_web.js",
+  "@zos/sensor": "./zos_web.js", "@zos/interaction": "./zos_web.js", "@zos/app": "./zos_web.js"
+}}</script>
 </head>
 <body>
-<main class="wrap" id="main">
-  <h1 class="brand">שעון ההלכה</h1>
-
-  <button class="card loc" id="locBtn" aria-label="בחירת מיקום">
-    <div class="n" id="v_location">--</div>
-    <div class="c" id="v_coords">--</div>
-  </button>
-
-  <div class="sep"></div>
-  <div class="card" id="v_date">טוען תאריך עברי...</div>
-  <div class="card" id="v_parsha_events"></div>
-  <div class="sep"></div>
-
-  <div class="two">
-    <div class="col">
-      <button class="card z" id="graCard" aria-label="פירוט שעות זמניות לפי גרא">
-        <div class="ttl" id="v_gra_title">גרא</div>
-        <div class="big" id="v_gra_val">--:--</div>
-      </button>
-      <div class="mins" id="v_gra_min">--</div>
-      <div class="btns">
-        <button class="ab" dir="ltr" data-k="gra" data-v="0">0°</button>
-        <button class="ab" dir="ltr" data-k="gra" data-v="-0.833">-0.833°</button>
-      </div>
-    </div>
-    <div class="col">
-      <button class="card z" id="magCard" aria-label="פירוט שעות זמניות לפי מגא">
-        <div class="ttl" id="v_mag_title">מגא</div>
-        <div class="mid" id="v_mag_val">--:--</div>
-      </button>
-      <div class="mins" id="v_mag_min">--</div>
-      <div class="btns">
-        <button class="ab" dir="ltr" data-k="mag" data-v="-16">-16°</button>
-        <button class="ab" dir="ltr" data-k="mag" data-v="-19.75">-19.75°</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="sep"></div>
-
-  <div class="two">
-    <div class="card cel">
-      <div class="ttl">שמש - גובה</div>
-      <div class="big" id="v_sun_altitude">--</div>
-      <div class="az" id="v_sun_azimuth">אזימוט: --</div>
-    </div>
-    <button class="card cel" id="bodyBtn" aria-label="החלפת גוף שמיימי">
-      <div class="ttl" id="v_body_title">ירח</div>
-      <div class="mid" id="v_moon_altitude">--</div>
-      <div class="az" id="v_moon_azimuth">אזימוט: --</div>
-      <div class="pct" id="v_moon_percent"></div>
-    </button>
-  </div>
-
-  <div class="sep"></div>
-
-  <div class="card four" dir="ltr">
-    <div><b id="v_time_sunset">--:--</b><span>מהשקיעה</span></div>
-    <div><b id="v_time_mean_local">--:--</b><span>מקומי ממוצע</span></div>
-    <div><b id="v_time_true_local">--:--</b><span>מקומי אמיתי</span></div>
-    <div><b id="v_time_utc">--:--</b><span>utc (גריניץ)</span></div>
-  </div>
-
-  <div class="card tb" dir="ltr">
-    <div><div id="v_greg_dm">--/--</div><div id="v_greg_y">----</div></div>
-    <div id="v_time">--:--:--</div>
-    <div><div id="v_tz_top">UTC</div><div id="v_tz_bottom"></div></div>
-  </div>
-
-  <div class="foot">לחיצה על המיקום — בחירת עיר · על גרא/מגא — פירוט השעות · על הירח — החלפת כוכב</div>
-</main>
-
-<!-- תפריט מיקום -->
-<div class="ov" id="menu" hidden>
-  <div class="wrap">
-    <div class="cur" id="m_cur"></div>
-    <div class="row">
-      <button class="btn" data-close>חזרה</button>
-      <button class="btn blue" id="m_gps">רענון GPS</button>
-    </div>
-    <div class="cities" id="m_cities"></div>
-    <div class="hr"></div>
-    <button class="btn blue wide" id="m_saved"></button>
-    <div class="hint" id="m_saved_l"></div>
-  </div>
-</div>
-
-<!-- רענון GPS -->
-<div class="ov" id="gps" hidden>
-  <div class="wrap">
-    <div class="dt">רענון GPS</div>
-    <div class="row">
-      <button class="btn" id="g_back">חזרה</button>
-      <div class="gl" id="g_hint" style="flex:1"></div>
-    </div>
-    <div class="gl bigl" id="g_status"></div>
-    <div class="gl bigl" id="g_quality"></div>
-    <div class="gl" id="g_acc"></div>
-    <div class="gl" id="g_lat"></div>
-    <div class="gl" id="g_lon"></div>
-    <div class="gl" id="g_jitter"></div>
-    <div class="gl" id="g_time"></div>
-    <div class="gl" id="g_msg"></div>
-    <button class="btn wide" id="g_save" style="background:#2a2a2a">שמור עכשיו</button>
-  </div>
-</div>
-
-<!-- פירוט שעות זמניות -->
-<div class="ov" id="details" hidden>
-  <div class="wrap">
-    <div class="row"><button class="btn" data-close>חזרה</button></div>
-    <div id="d_body"></div>
-  </div>
-</div>
-
-<!-- astronomy-engine 2.1.19 (MIT): נטען כמודול. החישובים ב-halacha_core.js (משותף לשעון ל-Zepp), הממשק ב-app.js -->
-<script type="importmap">{"imports": {"astronomy-engine": "./astronomy-engine-2.1.19.min.mjs"}}</script>
-<script type="module" src="./app.js"></script>
+<div id="screen"></div>
+<noscript>האתר צריך JavaScript.</noscript>
+<script type="module" src="./boot.js"></script>
 </body>
 </html>
