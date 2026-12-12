@@ -521,7 +521,9 @@ function bodyDetailsData(body, date, location) {
   const eq = Equator(body, date, obs, true, true);
   const hor = Horizon(date, obs, eq.ra, eq.dec);
   const geo = GeoVector(body, date, true);
-  const distAu = geo.Length(), distKm = distAu * KM_PER_AU;
+  // המרחק — מהווקטור בלי תיקון הסטייה (aberration): התיקון נועד לכיוון בלבד, אבל ב־astronomy-engine הוא משנה גם את האורך
+  // (בכוכבי הלכת עד ~1.6e-4 מ־Skyfield; בלי התיקון — פי ~5 פחות. נבדק מול cu_core/astro.py, 12/12/2026)
+  const distAu = GeoVector(body, date, false).Length(), distKm = distAu * KM_PER_AU;
   // זווית שעה = זמן כוכבי מקומי פחות עלייה ישרה (עלייה ישרה טופוצנטרית של התאריך — כמו HourAngle)
   const lst = SiderealTime(date) + location.lon / 15;
   const d = {
@@ -586,6 +588,70 @@ function searchSun(observer, direction, deg, from, until) {
   }
 }
 
+// כמו searchSun, אבל אחורה: הרגע האחרון לפני before שבו מרכז השמש עובר את הזווית, ורק אם הוא אחרי since.
+// (SearchAltitude עם מספר ימים שלילי מחפש אחורה בזמן).
+function searchSunBefore(observer, direction, deg, before, since) {
+  try {
+    const r = SearchAltitude(Body.Sun, observer, direction, new Date(before - 5000), -(before - 5000 - since) / DAY_MS, deg);
+    const ms = r ? r.date.getTime() : null;
+    return ms !== null && ms > since ? ms : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// הזריחות והשקיעות של זווית אחת ליום אחד — בשרשרת, כל אירוע מתחיל מהקודם (כמו מסגרת היממה בבסיס, cu_core/rise_set.py):
+//   sunriseToday     — הזריחה הראשונה בתאריך (מחצות לחצות)
+//   sunsetToday      — השקיעה הראשונה אחרי זריחת היום (יכולה להיות אחרי חצות)
+//   sunsetYesterday  — השקיעה האחרונה לפני זריחת היום (יכולה להיות אחרי חצות של היום)
+//   sunriseTomorrow  — הזריחה הראשונה אחרי שקיעת היום
+//   sunriseYesterday — רק כששקיעת אתמול נופלת אחרי חצות: הזריחה שלפניה (אחרת null)
+// למה בשרשרת: בקיץ במקומות צפוניים השמש יורדת מתחת לזווית של מג"א קרוב לחצות, ואז ביום אזרחי אחד
+// יכולות להיות שתי שקיעות (אחרי חצות, ושוב לפני החצות הבאה), או שקיעה שקודמת לזריחה.
+// חיפוש נפרד מחצות לחצות לקח את הראשונה, והשעה הזמנית הציגה "לילה" באמצע היום (נמצא בבדיקה מול Skyfield, 12/12/2026).
+// כל חיפוש שמתחיל מאירוע מתחיל 5 שניות אחריו (או לפניו, אחורה): חיפוש שמתחיל בדיוק ברגע של אירוע
+// מחזיר לפעמים את האירוע עצמו, גם כשהוא בכיוון ההפוך.
+// אותו מספר חיפושים כמו קודם (sunriseYesterday — רק במקרה הנדיר שצריך אותו).
+// כשאין זריחה בתאריך (קרוב לקוטב) — כמו קודם: כל אירוע בחלון של היום שלו.
+// b = גבולות היום: yesterdayStart, todayStart, tomorrowStart, windowEnd (חצות מקומית).
+// s = האובייקט שבו נשמרות התוצאות (undefined = עוד לא חושב, null = אין אירוע). כל שדה מחשב קודם את מה שהוא תלוי בו.
+const RS_FIELDS = ["sunriseToday", "sunsetToday", "sunsetYesterday", "sunriseTomorrow", "sunriseYesterday"];
+
+function riseSetField(observer, deg, b, s, field) {
+  if (s[field] !== undefined) return s[field];
+  const need = f => riseSetField(observer, deg, b, s, f);
+  let v = null;
+  if (field === "sunriseToday") {
+    v = searchSun(observer, +1, deg, b.todayStart, b.tomorrowStart);
+  } else if (field === "sunsetToday") {
+    const sr = need("sunriseToday");
+    v = sr !== null ? searchSun(observer, -1, deg, sr + 5000, sr + DAY_MS)
+                    : searchSun(observer, -1, deg, b.todayStart, b.tomorrowStart);
+  } else if (field === "sunsetYesterday") {
+    const sr = need("sunriseToday");
+    v = sr !== null ? searchSunBefore(observer, -1, deg, sr, sr - DAY_MS)
+                    : searchSun(observer, -1, deg, b.yesterdayStart, b.todayStart);
+  } else if (field === "sunriseTomorrow") {
+    if (need("sunriseToday") === null) v = searchSun(observer, +1, deg, b.tomorrowStart, b.windowEnd);
+    else {
+      const ss = need("sunsetToday");
+      v = ss !== null ? searchSun(observer, +1, deg, ss + 5000, ss + DAY_MS) : null;
+    }
+  } else if (field === "sunriseYesterday") {
+    const ssY = need("sunsetYesterday");
+    v = ssY !== null && ssY >= b.todayStart ? searchSunBefore(observer, +1, deg, ssY, ssY - DAY_MS) : null;
+  }
+  s[field] = v;
+  return v;
+}
+
+// כל השדות בבת אחת (לאתר; בשעון הם מחושבים אחד־אחד בתור)
+function riseSetAll(observer, deg, b) {
+  const s = {};
+  RS_FIELDS.forEach(f => riseSetField(observer, deg, b, s, f));
+  return s;
+}
+
 // כמו calculate_temporal_time בפייתון.
 // מחשב את השעה הזמנית ברגע nowMs לפי הזריחות והשקיעות של זווית אחת (rs):
 //   לפני הזריחה  -> לילה, משקיעת אתמול עד זריחת היום
@@ -596,17 +662,22 @@ function searchSun(observer, direction, deg, from, until) {
 const NO_CLOCK = { clock: "--:--", secTH: 0, label: "?" };
 
 function temporalTime(nowMs, rs, dayStart, dayEnd) {
-  const { sunriseToday: sr, sunsetToday: ss, sunsetYesterday: ssY, sunriseTomorrow: srT } = rs;
+  const { sunriseToday: sr, sunsetToday: ss, sunsetYesterday: ssY, sunriseTomorrow: srT, sunriseYesterday: srY } = rs;
   let a, b, label;
+  // באיזה תאריך האירוע (לתצוגה) — שקיעה יכולה ליפול אחרי חצות (ראו riseSetField)
+  const day = ms => (ms < dayStart ? "אתמול" : ms >= dayEnd ? "מחר" : "היום");
 
   // events = שני האירועים שקבעו את השעה הזמנית (לפי הסדר בזמן), לתצוגת הפירוט
   let events;
-  if (sr && ssY && nowMs >= dayStart && nowMs < sr) {
-    a = sr; b = ssY; label = "לילה"; events = [["set", "אתמול", ssY], ["rise", "היום", sr]];
+  if (srY && ssY && nowMs >= dayStart && nowMs >= srY && nowMs < ssY) {
+    // אחרי חצות, אבל השמש עוד לא שקעה (שקיעת אתמול אחרי חצות): היום של אתמול עוד נמשך
+    a = srY; b = ssY; label = "יום"; events = [["rise", day(srY), srY], ["set", day(ssY), ssY]];
+  } else if (sr && ssY && nowMs >= dayStart && nowMs >= ssY && nowMs < sr) {
+    a = sr; b = ssY; label = "לילה"; events = [["set", day(ssY), ssY], ["rise", day(sr), sr]];
   } else if (sr && ss && nowMs >= sr && nowMs < ss) {
-    a = sr; b = ss; label = "יום"; events = [["rise", "היום", sr], ["set", "היום", ss]];
+    a = sr; b = ss; label = "יום"; events = [["rise", day(sr), sr], ["set", day(ss), ss]];
   } else if (ss && srT && nowMs >= ss && nowMs < dayEnd) {
-    a = srT; b = ss; label = "לילה"; events = [["set", "היום", ss], ["rise", "מחר", srT]];
+    a = srT; b = ss; label = "לילה"; events = [["set", day(ss), ss], ["rise", day(srT), srT]];
   } else return NO_CLOCK;
 
   const start = Math.min(a, b), end = Math.max(a, b);
@@ -1294,6 +1365,6 @@ export {
   ltr, maaserOf, machzorOf, minutesText, mitsvaDate, mod, moladAbsParts, moladMonths,
   moladPartsOf, moladRow, monthInYear, moonSightData, moonSightItems, nthSunday, observerCache, omerDay,
   pad, parshaCache, parshaName, parshaTable, parshaless, partsCivilText, partsToDhc, pctText,
-  pyRound, pyWeekday, searchSun, secondsToTimeStr, shiftDate, temporalTime, tkufatNissanVsMolad, tzHistCache,
+  RS_FIELDS, pyRound, pyWeekday, riseSetAll, riseSetField, searchSun, searchSunBefore, secondsToTimeStr, shiftDate, temporalTime, tkufatNissanVsMolad, tzHistCache,
   tzHistOffset, vectorAngle, vsub
 };

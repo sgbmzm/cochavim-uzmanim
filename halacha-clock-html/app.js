@@ -12,7 +12,7 @@ import { Body, MoonPhase, SearchHourAngle } from "astronomy-engine";
 import {
   DAY_MS, DEFAULT_LOCATION, HEB_ERROR, ISRAEL_TZ, LOCATIONS, LRM, clockOf, coordsText,
   dateColorCode, formatGregorianDate, formatLocalTime, formatUtcOffset, getCelestialPosition, getHebrewInfo, getObserver, getOffsetMinutes,
-  getZonedParts, lmtOffsetMs, localMidnightUTC, ltr, minutesText, mod, pad, searchSun,
+  getZonedParts, lmtOffsetMs, localMidnightUTC, ltr, minutesText, mod, pad, riseSetAll,
   secondsToTimeStr, shiftDate, temporalTime
 } from "./halacha_core.js";
 const $ = id => document.getElementById(id);
@@ -40,13 +40,8 @@ function dayBase(now, loc) {
 }
 function riseSet(b, deg) {
   if (b.sets[deg]) return b.sets[deg];
-  const o = getObserver(b.loc);
-  return (b.sets[deg] = {
-    sunriseToday: searchSun(o, +1, deg, b.todayStart, b.tomorrowStart),
-    sunsetToday: searchSun(o, -1, deg, b.todayStart, b.tomorrowStart),
-    sunsetYesterday: searchSun(o, -1, deg, b.yesterdayStart, b.todayStart),
-    sunriseTomorrow: searchSun(o, +1, deg, b.tomorrowStart, b.windowEnd)
-  });
+  // בשרשרת: כל אירוע מתחיל מהקודם (riseSetField ב־halacha_core.js)
+  return (b.sets[deg] = riseSetAll(getObserver(b.loc), deg, b));
 }
 function chatzotOf(b) {
   if (b.chatzot === undefined) {
@@ -140,7 +135,9 @@ function update() {
   const mag = temporalTime(nowMs, magRS, b.todayStart, b.tomorrowStart);
 
   const ss = graRS.sunsetToday, ssY = graRS.sunsetYesterday;
-  const sinceSunset = ss && ssY ? (nowMs - (nowMs < ss ? ssY : ss)) / 1000 : null;
+  // השקיעה האחרונה שכבר הייתה (שקיעת אתמול יכולה ליפול אחרי חצות — אז רגע לפניה אין "שקיעה אחרונה" ידועה)
+  const lastSunset = ss && nowMs >= ss ? ss : ssY && nowMs >= ssY ? ssY : null;
+  const sinceSunset = lastSunset ? (nowMs - lastSunset) / 1000 : null;
   const lmtMs = nowMs + lmtOffsetMs(loc);
   const ch = chatzotOf(b);
   const eotMs = typeof ch === "number" ? 12 * 3600000 - mod(ch + lmtOffsetMs(loc), DAY_MS) : null;
