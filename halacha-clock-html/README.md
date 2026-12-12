@@ -12,6 +12,7 @@
 | `index.html` | הדף, ה־import map (`@zos/*` → `zos_web.js`) | כאן |
 | `astronomy-engine-2.1.19.min.mjs` | הספרייה (MIT), אותה גרסה כמו בשעון | — |
 
+- **רשימת המיקומים** — לא עורכים כאן ולא בשעון: היא נקבעת ב־cu-core, `cu_core/locations.py`, ומגיעה לכאן בתוך `halacha_core.js`.
 - **הסנכרון:** ב־cu-core, פעולה `Sync halacha_core.js (watch + site)` (ידנית; ברירת מחדל "רק לבדוק"). ליעד `site`/`both` היא מעתיקה
   גם את `index.js` מה־main של מאגר השעון.
 - **גודל:** המתאם מדווח לשעון מסך בגודל החלון, באותו יחס כמו Bip Max (432×514), והשעון מגדיל את עצמו (`sz`).

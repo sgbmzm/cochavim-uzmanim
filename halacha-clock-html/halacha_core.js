@@ -203,7 +203,8 @@ const ISRAEL_TZ = "Asia/Jerusalem";
 // --------------------------------------------------
 
 // יוצר עיר: שם, קו רוחב (צפון +), קו אורך (מזרח +), גובה במטרים, אזור זמן.
-// להוספת עיר — להוסיף שורה ל־LOCATIONS. אזור זמן חדש צריך להיות מוגדר גם ב־getOffsetMinutes
+// הרשימה נוצרת מ־cu_core/locations.py (המקור היחיד לכל התוכנות): משנים או מוסיפים שם בלבד, ומריצים make_js_tables.py.
+// אזור זמן חדש צריך גם טבלה ב־TZ_HIST (הסקריפט מדפיס אותה), ואם הכללים שלו לא של אירופה — קוד ב־getOffsetMinutes
 const L = (name, lat, lon, alt = 0, tz = ISRAEL_TZ) => ({ name, lat, lon, alt, tz });
 
 const LOCATIONS = [
