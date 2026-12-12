@@ -207,61 +207,81 @@ const ISRAEL_TZ = "Asia/Jerusalem";
 const L = (name, lat, lon, alt = 0, tz = ISRAEL_TZ) => ({ name, lat, lon, alt, tz });
 
 const LOCATIONS = [
-  L('קו-המשווה-0-0', 0, 0, 0, 'Etc/UTC'),
-  L('הקוטב-הצפוני', 90, 0, 0, 'Etc/UTC'),
-  L('ניו יורק', 40.7143528, -74.0059731, 9.8, 'America/New_York'),
-  L('אופקים', 31.309, 34.61, 170),
-  L('אילת', 29.55, 34.95),
-  L('אלעד', 32.05, 34.95, 150),
-  L('אריאל', 32.10, 35.17, 521),
-  L('אשדוד', 31.79, 34.641),
-  L('אשקלון', 31.65, 34.56, 60),
-  L('באר שבע', 31.24, 34.79),
-  L('בית שאן', 32.5, 35.5, -120),
-  L('בית שמש', 31.74, 34.98, 300),
-  L('ביתר עילית', 31.69, 35.12, 800),
-  L('בני ברק', 32.083156, 34.832722),
-  L('דימונה', 31.07, 35.03, 570),
-  L('הרצליה', 32.16, 34.84),
-  L('זכרון יעקב', 32.57, 34.95, 170),
-  L('חדרה', 32.43, 34.92, 53),
-  L('חיפה', 32.8, 34.991, 300),
-  L('טבריה', 32.79, 35.531),
-  L('ירושלים', 31.776812, 35.235694, 750),
-  L('כרמיאל', 32.915, 35.292, 315),
-  L('לוד', 31.95, 34.89),
-  L('מודיעין עילית', 31.940826, 35.037057, 320),
-  L('מצפה רמון', 30.6097894, 34.8120107, 855),
-  L('נהריה', 33.01, 35.1, 25),
-  L('נתיבות', 31.42, 34.59, 142),
-  L('נתניה', 32.34, 34.86),
-  L('עכו', 32.93, 35.08),
-  L('עפולה', 32.6, 35.29, 60),
-  L('ערד', 31.26, 35.21, 640),
-  L('פתח תקווה', 32.09, 34.88),
-  L('צפת', 32.962, 35.496, 850),
-  L('קרית גת', 31.61, 34.77, 159),
-  L('קרית שמונה', 33.2, 35.56),
-  L('ראשון לציון', 31.96, 34.8),
-  L('רחובות', 31.89, 34.81, 76),
-  L('רמלה', 31.92, 34.86),
-  L('רעננה', 32.16, 34.85, 71),
-  L('שדרות', 31.52, 34.59),
-  L('תל אביב', 32.01, 34.75),
-  L('אומן', 48.74732, 30.23332, 211, 'Europe/Kyiv'),
-  L('אמסטרדם', 52.38108, 4.88845, 15, 'Europe/Amsterdam'),
-  L('וילנה', 54.672298, 25.2697, 112, 'Europe/Vilnius'),
-  L('לונדון', 51.5001524, -0.1262362, 14.6, 'Europe/London'),
-  L('מוסקווה', 55.755786, 37.617633, 151, 'Europe/Moscow'),
-  L('סטוקהולם', 59.33, 18.06, 28, 'Europe/Stockholm'),
-  L('פראג', 50.0878114, 14.4204598, 191, 'Europe/Prague'),
-  L('פריז', 48.8566667, 2.3509871, 35, 'Europe/Paris'),
-  L('פרנקפורט', 50.1115118, 8.6805059, 106, 'Europe/Berlin'),
-  L('קהיר', 30.00022, 31.231873, 23, 'Africa/Cairo'),
-  L('רומא', 41.8954656, 12.4823243, 20, 'Europe/Rome')
+  // <locations> נוצר אוטומטית מ־cu_core/locations.py (make_js_tables.py) — לא לערוך ביד
+  L("קו-המשווה-0-0", 0, 0, 0, "Etc/UTC"),
+  L("הקוטב-הצפוני", 90, 0, 0, "Etc/UTC"),
+  L("ניו יורק", 40.7143528, -74.0059731, 9.8, "America/New_York"),
+  L("לייקווד", 40.077069, -74.19851, 16, "America/New_York"),
+  L("אופקים", 31.309, 34.61, 170),
+  L("אילת", 29.55, 34.95, 0),
+  L("אלעד", 32.05, 34.95, 150),
+  L("אריאל", 32.1, 35.17, 521),
+  L("אשדוד", 31.79, 34.641, 0),
+  L("אשקלון", 31.65, 34.56, 60),
+  L("באר שבע", 31.24, 34.79, 0),
+  L("בית שאן", 32.5, 35.5, -120),
+  L("בית שמש", 31.74, 34.98, 300),
+  L("ביתר עילית", 31.69, 35.12, 800),
+  L("בני ברק", 32.083156, 34.832722, 0),
+  L("דימונה", 31.07, 35.03, 570),
+  L("הר רומם", 30.5100176, 34.6089109, 1000),
+  L("הרצליה", 32.16, 34.84, 0),
+  L("זכרון יעקב", 32.57, 34.95, 170),
+  L("חברון", 31.53, 35.09, 950),
+  L("חדרה", 32.43, 34.92, 53),
+  L("חיפה", 32.8, 34.991, 300),
+  L("חרשה", 31.944738, 35.1485598, 760),
+  L("טבריה", 32.79, 35.531, 0),
+  L("טלזסטון", 31.78, 35.1, 720),
+  L("ירוחם", 30.99, 34.91, 0),
+  L("ירושלים", 31.776812, 35.235694, 750),
+  L("כרמיאל", 32.915, 35.292, 315),
+  L("לוד", 31.95, 34.89, 0),
+  L("מגדל העמק", 32.67, 35.23, 0),
+  L("מודיעין עילית", 31.940826, 35.037057, 320),
+  L("מיצד", 31.585503, 35.187587, 937),
+  L("מירון", 32.98, 35.43, 700),
+  L("מצפה רמון", 30.6097894, 34.8120107, 855),
+  L("נהריה", 33.01, 35.1, 25),
+  L("נחליאל", 31.9743, 35.14038, 575),
+  L("נצרת עילית", 32.7, 35.32, 0),
+  L("נתיבות", 31.42, 34.59, 142),
+  L("נתניה", 32.34, 34.86, 0),
+  L("עכו", 32.93, 35.08, 0),
+  L("עמנואל", 32.16, 35.13, 406),
+  L("עפולה", 32.6, 35.29, 60),
+  L("ערד", 31.26, 35.21, 640),
+  L("פתח תקווה", 32.09, 34.88, 0),
+  L("צפת", 32.962, 35.496, 850),
+  L("קצרין", 32.98, 35.69, 0),
+  L("קרית גת", 31.61, 34.77, 159),
+  L("קרית שמונה", 33.2, 35.56, 0),
+  L("ראש העין", 32.08, 34.95, 90),
+  L("ראשון לציון", 31.96, 34.8, 0),
+  L("רחובות", 31.89, 34.81, 76),
+  L("רכסים", 32.74, 35.08, 154),
+  L("רמלה", 31.92, 34.86, 0),
+  L("רעננה", 32.16, 34.85, 71),
+  L("שדרות", 31.52, 34.59, 0),
+  L("תל אביב", 32.01, 34.75, 0),
+  L("תפרח", 31.32, 34.67, 173),
+  L("אומן", 48.74732, 30.23332, 211, "Europe/Kiev"),
+  L("אמסטרדם", 52.38108, 4.88845, 15, "Europe/Amsterdam"),
+  L("וילנה", 54.672298, 25.2697, 112, "Europe/Vilnius"),
+  L("ז'שוב", 50.0332, 21.985848, 209, "Europe/Warsaw"),
+  L("לונדון", 51.5001524, -0.1262362, 14.6, "Europe/London"),
+  L("מוסקווה", 55.755786, 37.617633, 151, "Europe/Moscow"),
+  L("סטוקהולם", 59.33, 18.06, 28, "Europe/Stockholm"),
+  L("פראג", 50.0878114, 14.4204598, 191, "Europe/Prague"),
+  L("פריז", 48.8566667, 2.3509871, 35, "Europe/Paris"),
+  L("פרנקפורט", 50.1115118, 8.6805059, 106, "Europe/Berlin"),
+  L("קהיר", 30.00022, 31.231873, 23, "Africa/Cairo"),
+  L("רומא", 41.8954656, 12.4823243, 20, "Europe/Rome"),
+  L("רמרוג (ר\"ת)", 48.518606, 4.3034152, 101, "Europe/Paris"),
+  // </locations>
 ];
 
-const DEFAULT_LOCATION = LOCATIONS[20]; // ירושלים
+const DEFAULT_LOCATION = LOCATIONS.find(l => l.name === "ירושלים");
 
 // --------------------------------------------------
 // אזורי זמן
@@ -285,7 +305,7 @@ const EU_BASE = {
   "Europe/London": 0,
   "Europe/Paris": 60, "Europe/Berlin": 60, "Europe/Prague": 60,
   "Europe/Amsterdam": 60, "Europe/Rome": 60, "Europe/Stockholm": 60,
-  "Europe/Kyiv": 120, "Europe/Vilnius": 120
+  "Europe/Kiev": 120, "Europe/Vilnius": 120, "Europe/Warsaw": 60
 };
 
 // אזורים עם היסט קבוע
@@ -309,7 +329,8 @@ const TZ_HIST = {
   "Europe/Amsterdam": [1996, "60,37lo:v4,4r40:tg,1qoo:rs,3es0:tg,6p40:rs,43s0:tg,7s00:rs,4ds0:tg,6y00:rs,4ns0:tg,61s0:rs,61s0:tg,56o0:rs,5eg0:tg,5u00:rs,5m80:tg,5m80:rs,61s0:tg,56o0:rs,5u00:tg,5eg0:rs,61s0:tg,5el0:rs,61s0:tg,56o0:rs,5u00:tg,5eg0:rs,61s0:tg,56o0:rs,5m80:tg,5m80:rs,5eg0:tg,61s0:rs,5m80:tg,5m80:rs,5eg0:tg,5u00:rs,61s0:tg,56o0:rs,5m80:tg,5m80:rs,5eg0:tg,5u00:rs,61s0:tg,6p40:rs,30w0:tg,2mg0:v4,rnic:tg,4jc0:v4,5u00:tg,5m80:v4,55k0:tg,62w0:v4,55k0:tg,7k80:v4,4co0:tg,9jpc0:v4,5eg0:tg,5u00:v4,5m80:tg,5m80:v4,5m80:tg,5u00:v4,5eg0:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg"],
   "Europe/Rome": [1996, "60,23ic:v4,6iec:tg,4i9o:v4,6p2c:tg,56po:v4,5m6c:tg,66i1o:v4,qurc:tg,4jc0:v4,5u00:tg,5m80:v4,55k0:tg,62w0:v4,54co:tg,5nfc:v4,69k0:tg,4yso:v4,69k0:tg,4jfc:v4,6p40:tg,5irgo:v4,3vyc:tg,7k9o:v4,3o80:tg,7k80:v4,3o80:tg,7s00:v4,3o80:tg,7k80:v4,3o80:tg,7cg0:v4,3w00:tg,7k80:v4,3w00:tg,7k80:v4,3o80:tg,7cg0:v4,3w00:tg,7k80:v4,3o80:tg,7k80:v4,3o80:tg,7cg0:v4,3w00:tg,7k80:v4,3w00:tg,7cg0:v4,3w00:tg,5u3c:v4,5eg0:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg"],
   "Europe/Stockholm": [1996, "60,37lo:v4,4r40:tg,6qu80:v4,t600:tg,4jc0:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,1lqc:ws,3so0:v4,1p5o:tg,4jc0:v4,5fk0:tg,5l5o:v4,12uc:ws,1iec:v4,30xo:tg,61s0:v4,56o0:tg,5u00:v4,5eg0:tg,9jy80:v4,5eg0:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg"],
-  "Europe/Kyiv": [1997, "122,1zdwm:v4,1x602:ws,3itic:v4,clio:tg,4jc0:v4,5u00:tg,10ko:ws,bpmso:yg,5nac:ws,5m9o:yg,5nac:ws,5m9o:yg,5nac:ws,5ndo:yg,5mbc:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,30uc:ws,e1nc:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5u00:ws,6hdo:v4"],
+  "Europe/Kiev": [1997, "122,1zdwm:v4,1x602:ws,3itic:v4,clio:tg,4jc0:v4,5u00:tg,10ko:ws,bpmso:yg,5nac:ws,5m9o:yg,5nac:ws,5m9o:yg,5nac:ws,5ndo:yg,5mbc:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,30uc:ws,e1nc:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5u00:ws,6hdo:v4"],
+  "Europe/Warsaw": [1996, "60,37lo:v4,b9ic:ws,4r40:v4,uiso:tg,5nm50:v4,qls0:tg,4jc0:v4,5u00:tg,5m80:v4,5oec:tg,6dyc:v4,5qmc:tg,529o:v4,5fnc:tg,6g80:v4,4r40:tg,61s0:v4,56o0:tg,5u00:v4,5eg0:tg,2ef2c:v4,3o80:tg,5m80:v4,5m80:tg,7k80:v4,3w00:tg,5m80:v4,5m80:tg,7cg0:v4,3w00:tg,7cg0:v4,3w00:tg,7cg0:v4,3w00:tg,7k80:v4,3o80:tg,3x2w0:v4,5eg0:tg,5u00:v4,5m80:tg,5m80:v4,5m80:tg,5u00:v4,5eg0:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m9o:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5u00:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg,5m80:v4,5m80:tg"],
   "Europe/Vilnius": [2003, "96,jytd:tg,8ioz:v4,2quc:tg,67e9o:ws,a10o:v4,fbao:tg,4jc0:v4,5u00:tg,5m80:v4,3p70:ws,bhbyc:yg,5nac:ws,5m9o:yg,5nac:ws,5m9o:yg,5nac:ws,5ndo:yg,5mbc:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,b8ho:v4,5m80:ws,5u00:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5m80:ws,5m80:v4,5u00:ws,6hc0:v4,4r40:ws,6hc0:v4,b8ho:tg,4r40:v4"],
   "Europe/Moscow": [2015, "151,4nkh:zb,3axo:xn,7ymc:zb,xjj:yg,1exc:ws,gy00:yg,11qc:104,5280:yg,xdo:ws,b9lo:v4,2f1do:ws,fwfqc:yg,5nac:ws,5m9o:yg,5nac:ws,5m9o:yg,5nac:ws,5ndo:yg,5mbc:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5u00:ws,b8ho:v4,3gg0:ws,25qc:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5m80:yg,5m80:ws,5u00:yg,6hc0:ws,4r40:yg,6hc0:ws,4r40:yg,6hc0:ws,4r40:yg,6p40:ws,4jc0:yg,6p40:ws,4jc0:yg,6p40:ws,4r40:yg,6hc0:ws,4r40:yg,6hc0:ws,4r40:yg,6p40:ws,4jc0:yg,6p40:ws,4jc0:yg,6p40:ws,4jc0:yg,6p40:ws,4r40:yg,6hc0:ws,4r40:yg,6hc0:ws,4r40:yg,6p40:ws,4jc0:yg,14eec:ws"],
   "Africa/Cairo": [2015, "120,721go:ws,2emc:v4,61to:ws,4r2c:v4,62xo:ws,6g6c:v4,4tdo:ws,6lqc:v4,4oxo:ws,6lqc:v4,54ho:ws,652c:v4,3lvlo:ws,4fyc:v4,6jlo:ws,4pyc:v4,6jnc:ws,4oxo:v4,6lqc:ws,4oxo:v4,6kmc:ws,4oxo:v4,6kmc:ws,4oxo:v4,6kmc:ws,4oxo:v4,6lqc:ws,4oxo:v4,6kmc:ws,4oxo:v4,6kmc:ws,4q1o:v4,6jic:ws,4q1o:v4,6kmc:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6kmc:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6kmc:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6kmc:ws,4q1o:v4,6jic:ws,4q1o:v4,95yc:ws,23lo:v4,8ric:ws,2i1o:v4,6kmc:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6kmc:ws,4q1o:v4,6p2c:ws,4kho:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6kmc:ws,4q1o:v4,6jic:ws,4q1o:v4,6jic:ws,4q1o:v4,6g4o:ws,4r2c:v4,6hdo:ws,4r2c:v4,6hdo:ws,4r2c:v4,6hdo:ws,4r2c:v4,6p5o:ws,4r2c:v4,6hdo:ws,4r2c:v4,6hdo:ws,4r2c:v4,6hdo:ws,4r2c:v4,6hdo:ws,4r2c:v4,6p5o:ws,4r2c:v4,6hdo:ws,4r2c:v4,6hdo:ws,4jac:v4,6p5o:ws,43qc:v4,74po:ws,3vyc:v4,7cho:ws,3o6c:v4,7s1o:ws,36ec:v4,xdo:ws,nac:v4,14u1o:ws,1amc:v4,12xo:ws,1q6c:v4"],
@@ -606,16 +627,17 @@ function searchSunBefore(observer, direction, deg, before, since) {
 //   sunsetYesterday  — השקיעה האחרונה לפני זריחת היום (יכולה להיות אחרי חצות של היום)
 //   sunriseTomorrow  — הזריחה הראשונה אחרי שקיעת היום
 //   sunriseYesterday — רק כששקיעת אתמול נופלת אחרי חצות: הזריחה שלפניה (אחרת null)
+//   sunsetTomorrow   — רק כשזריחת מחר נופלת לפני החצות הבאה: השקיעה שאחריה (אחרת null)
 // למה בשרשרת: בקיץ במקומות צפוניים השמש יורדת מתחת לזווית של מג"א קרוב לחצות, ואז ביום אזרחי אחד
 // יכולות להיות שתי שקיעות (אחרי חצות, ושוב לפני החצות הבאה), או שקיעה שקודמת לזריחה.
 // חיפוש נפרד מחצות לחצות לקח את הראשונה, והשעה הזמנית הציגה "לילה" באמצע היום (נמצא בבדיקה מול Skyfield, 12/12/2026).
 // כל חיפוש שמתחיל מאירוע מתחיל 5 שניות אחריו (או לפניו, אחורה): חיפוש שמתחיל בדיוק ברגע של אירוע
 // מחזיר לפעמים את האירוע עצמו, גם כשהוא בכיוון ההפוך.
-// אותו מספר חיפושים כמו קודם (sunriseYesterday — רק במקרה הנדיר שצריך אותו).
+// אותו מספר חיפושים כמו קודם (sunriseYesterday / sunsetTomorrow — רק במקרים הנדירים שצריך אותם).
 // כשאין זריחה בתאריך (קרוב לקוטב) — כמו קודם: כל אירוע בחלון של היום שלו.
 // b = גבולות היום: yesterdayStart, todayStart, tomorrowStart, windowEnd (חצות מקומית).
 // s = האובייקט שבו נשמרות התוצאות (undefined = עוד לא חושב, null = אין אירוע). כל שדה מחשב קודם את מה שהוא תלוי בו.
-const RS_FIELDS = ["sunriseToday", "sunsetToday", "sunsetYesterday", "sunriseTomorrow", "sunriseYesterday"];
+const RS_FIELDS = ["sunriseToday", "sunsetToday", "sunsetYesterday", "sunriseTomorrow", "sunriseYesterday", "sunsetTomorrow"];
 
 function riseSetField(observer, deg, b, s, field) {
   if (s[field] !== undefined) return s[field];
@@ -640,6 +662,9 @@ function riseSetField(observer, deg, b, s, field) {
   } else if (field === "sunriseYesterday") {
     const ssY = need("sunsetYesterday");
     v = ssY !== null && ssY >= b.todayStart ? searchSunBefore(observer, +1, deg, ssY, ssY - DAY_MS) : null;
+  } else if (field === "sunsetTomorrow") {
+    const srT = need("sunriseTomorrow");
+    v = srT !== null && srT < b.tomorrowStart ? searchSun(observer, -1, deg, srT + 5000, srT + DAY_MS) : null;
   }
   s[field] = v;
   return v;
@@ -662,7 +687,8 @@ function riseSetAll(observer, deg, b) {
 const NO_CLOCK = { clock: "--:--", secTH: 0, label: "?" };
 
 function temporalTime(nowMs, rs, dayStart, dayEnd) {
-  const { sunriseToday: sr, sunsetToday: ss, sunsetYesterday: ssY, sunriseTomorrow: srT, sunriseYesterday: srY } = rs;
+  const { sunriseToday: sr, sunsetToday: ss, sunsetYesterday: ssY, sunriseTomorrow: srT, sunriseYesterday: srY,
+          sunsetTomorrow: ssT } = rs;
   let a, b, label;
   // באיזה תאריך האירוע (לתצוגה) — שקיעה יכולה ליפול אחרי חצות (ראו riseSetField)
   const day = ms => (ms < dayStart ? "אתמול" : ms >= dayEnd ? "מחר" : "היום");
@@ -676,6 +702,10 @@ function temporalTime(nowMs, rs, dayStart, dayEnd) {
     a = sr; b = ssY; label = "לילה"; events = [["set", day(ssY), ssY], ["rise", day(sr), sr]];
   } else if (sr && ss && nowMs >= sr && nowMs < ss) {
     a = sr; b = ss; label = "יום"; events = [["rise", day(sr), sr], ["set", day(ss), ss]];
+  } else if (srT && srT < dayEnd && nowMs >= srT && nowMs < dayEnd) {
+    // לפני חצות, אבל השמש כבר זרחה שוב (זריחת מחר לפני חצות): היום של מחר כבר התחיל
+    if (!ssT) return NO_CLOCK;
+    a = srT; b = ssT; label = "יום"; events = [["rise", day(srT), srT], ["set", day(ssT), ssT]];
   } else if (ss && srT && nowMs >= ss && nowMs < dayEnd) {
     a = srT; b = ss; label = "לילה"; events = [["set", day(ss), ss], ["rise", day(srT), srT]];
   } else return NO_CLOCK;
