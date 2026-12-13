@@ -26,6 +26,15 @@ body:not(.wide) .stage{height:auto;padding:4px 0}
 .zw>span{display:block;width:100%;overflow-x:clip;direction:rtl;line-height:1.15}
 aside{box-sizing:border-box;width:100%;max-width:640px;padding:18px 18px 40px;font-size:16px}
 body.wide aside{width:380px;height:100vh;overflow-y:auto;padding-top:24px}
+/* כפתור ההסברים: לחיצה פותחת, לחיצה נוספת סוגרת */
+summary{list-style:none;cursor:pointer;display:inline-block;padding:8px 22px;border:1px solid #40E0D0;border-radius:20px;
+  color:#40E0D0;font-size:17px;user-select:none;-webkit-user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" ▾"}
+details[open] summary::after{content:" ▴"}
+details[open] summary{margin-bottom:12px}
+body:not(.wide) aside{text-align:center}
+body:not(.wide) details[open]{text-align:right}
 h1{color:#40E0D0;font-size:24px;margin:0 0 6px}
 h2{color:#00ff00;font-size:18px;margin:22px 0 6px;font-weight:600}
 p,li{margin:4px 0}
@@ -46,6 +55,8 @@ footer{margin-top:26px;border-top:1px solid #333;padding-top:10px;color:#999;fon
 <main>
 <div class="stage"><div id="screen"></div></div>
 <aside>
+<details id="help">
+  <summary>הסברים</summary>
   <h1>שעון ההלכה</h1>
   <p>המסך כאן הוא אותו שעון שקיים כפני שעון לשעוני Amazfit (Zepp OS), אחד לאחד. כל החישובים נעשים בדפדפן שלך.</p>
 
@@ -88,6 +99,7 @@ footer{margin-top:26px;border-top:1px solid #333;padding-top:10px;color:#999;fon
     <a href="../">כוכבים וזמנים — האתר הראשי</a><br>
     חישובים אסטרונומיים: astronomy-engine (רישיון MIT).
   </footer>
+</details>
 </aside>
 </main>
 <noscript>האתר צריך JavaScript.</noscript>
