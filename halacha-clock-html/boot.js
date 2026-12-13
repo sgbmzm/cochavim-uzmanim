@@ -21,9 +21,22 @@ if (t && !isNaN(new Date(t).getTime())) {
   globalThis.Date = ShiftedDate;
 }
 
-// השעון ממלא את המסך (באותו יחס כמו השעון) ותמיד במרכז. ההסברים: במחשב — בצד, ברווח שליד השעון; בטלפון — מתחת לשעון
+// השעון ממלא את המסך (באותו יחס כמו השעון) ותמיד במרכז. ההסברים לא דורסים את השעון:
+//   מסך רחב (רווח של 260 פיקסל לפחות מימין לשעון) — הכפתור באמצע הרווח הימני, וההסברים נפתחים באותו רווח;
+//   אחרת (טלפון) — הכפתור שורה אחת מתחת לשעון, וההסברים נפתחים מתחתיו (גוללים למטה)
 layoutScreen(innerWidth, innerHeight);
-document.documentElement.style.setProperty("--sw", SCREEN.width + "px");
+{
+  const gap = (innerWidth - SCREEN.width) / 2, wide = gap >= 260;
+  document.body.classList.add(wide ? "wide" : "narrow");
+  const det = document.getElementById("help"), sum = det.querySelector("summary"), help = det.querySelector(".help");
+  if (wide) {
+    const left = innerWidth - gap;                       // הקצה הימני של השעון
+    sum.style.left = (left + gap / 2) + "px";
+    Object.assign(help.style, { left: (left + 12) + "px", width: (gap - 24) + "px" });
+  } else {
+    det.style.top = ((innerHeight + SCREEN.height) / 2 + 24) + "px";   // שורה אחת מתחת לשעון
+  }
+}
 
 const screen = document.getElementById("screen");
 screen.style.width = SCREEN.width + "px";
