@@ -21,11 +21,9 @@ if (t && !isNaN(new Date(t).getTime())) {
   globalThis.Date = ShiftedDate;
 }
 
-// פריסה: במסך רחב — השעון ולידו ההסברים; אחרת (טלפון) — השעון ממלא את המסך, וההסברים מתחת (גלילה)
-const PANEL = 380;
-const wide = innerWidth - innerHeight * (SCREEN.base[0] / SCREEN.base[1]) >= PANEL;
-document.body.classList.toggle("wide", wide);
-layoutScreen(wide ? innerWidth - PANEL - 24 : innerWidth, innerHeight);
+// השעון ממלא את המסך (באותו יחס כמו השעון) ותמיד במרכז. ההסברים: במחשב — בצד, ברווח שליד השעון; בטלפון — מתחת לשעון
+layoutScreen(innerWidth, innerHeight);
+document.documentElement.style.setProperty("--sw", SCREEN.width + "px");
 
 const screen = document.getElementById("screen");
 screen.style.width = SCREEN.width + "px";
